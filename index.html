@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>고객 경험 공유</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:#f5f4f0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.app{width:100%;max-width:400px;background:#fff;border-radius:24px;border:1px solid #e8e5df;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.06)}
+.top-bar{padding:16px 20px;border-bottom:1px solid #f0ede6;display:flex;justify-content:space-between;align-items:center}
+.top-title{font-size:12px;color:#aaa;font-weight:500;letter-spacing:.5px}
+.admin-link{font-size:11px;color:#bbb;cursor:pointer;padding:4px 8px;border-radius:8px;border:1px solid #e8e5df}
+.admin-link:hover{color:#666;border-color:#ccc}
+.screen{padding:28px 24px 24px;min-height:500px;display:flex;flex-direction:column}
+.welcome-emoji{font-size:40px;margin-bottom:16px}
+.welcome-title{font-size:22px;font-weight:700;color:#1a1a2e;line-height:1.3;margin-bottom:10px}
+.welcome-sub{font-size:14px;color:#888;line-height:1.7;margin-bottom:28px}
+.start-btn{width:100%;padding:16px;background:#1a1a2e;color:#fff;border:none;border-radius:16px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;margin-bottom:12px;transition:opacity .15s}
+.start-btn:hover{opacity:.88}
+.faq-toggle{font-size:13px;color:#aaa;text-align:center;cursor:pointer;padding:8px}
+.faq-box{background:#f9f8f5;border-radius:14px;padding:16px 18px;margin-top:8px;font-size:13px;color:#555;line-height:1.9;display:none}
+.faq-box.open{display:block}
+.faq-q{font-weight:600;color:#333}
+.step-indicator{display:flex;gap:6px;margin-bottom:24px}
+.step-dot{width:8px;height:8px;border-radius:50%;background:#e8e5df;transition:background .3s}
+.step-dot.active{background:#1a1a2e}
+.step-dot.done{background:#a0c4a8}
+.step-label{font-size:11px;color:#aaa;margin-bottom:8px;font-weight:500;letter-spacing:.3px}
+.step-q{font-size:18px;font-weight:700;color:#1a1a2e;line-height:1.4;margin-bottom:6px}
+.step-hint{font-size:13px;color:#aaa;margin-bottom:22px;line-height:1.6}
+.example-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.ex-btn{padding:13px 16px;border:1.5px solid #e8e5df;border-radius:14px;background:#faf9f7;font-size:13px;color:#333;cursor:pointer;text-align:left;font-family:inherit;line-height:1.5;transition:all .15s}
+.ex-btn:hover{border-color:#1a1a2e;background:#f0eff8;color:#1a1a2e}
+.ex-btn.selected{border-color:#1a1a2e;background:#1a1a2e;color:#fff}
+.or-divider{text-align:center;font-size:12px;color:#ccc;margin:4px 0 12px}
+.free-input{width:100%;border:1.5px solid #e8e5df;border-radius:14px;padding:13px 16px;font-size:14px;font-family:inherit;resize:none;outline:none;color:#1a1a1a;background:#faf9f7;line-height:1.6}
+.free-input:focus{border-color:#1a1a2e}
+.text-input{width:100%;border:1.5px solid #e8e5df;border-radius:14px;padding:13px 16px;font-size:15px;font-family:inherit;outline:none;color:#1a1a1a;background:#faf9f7;margin-bottom:12px;transition:border-color .15s}
+.text-input:focus{border-color:#1a1a2e}
+.input-label{font-size:12px;color:#aaa;margin-bottom:6px;font-weight:500}
+.bottom-row{display:flex;gap:8px;margin-top:auto;padding-top:16px}
+.next-btn{flex:1;padding:14px;background:#1a1a2e;color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:opacity .15s}
+.next-btn:hover{opacity:.88}
+.next-btn:disabled{opacity:.3;cursor:not-allowed}
+.skip-btn{padding:14px 18px;background:#f5f4f0;color:#888;border:none;border-radius:14px;font-size:14px;font-family:inherit;cursor:pointer}
+.back-btn{padding:14px 18px;background:transparent;color:#aaa;border:1px solid #e8e5df;border-radius:14px;font-size:14px;font-family:inherit;cursor:pointer}
+.chip-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{padding:10px 16px;border:1.5px solid #e8e5df;border-radius:20px;background:#faf9f7;font-size:13px;color:#555;cursor:pointer;font-family:inherit;transition:all .15s}
+.chip:hover{border-color:#1a1a2e;color:#1a1a2e}
+.chip.selected{border-color:#1a1a2e;background:#1a1a2e;color:#fff}
+.summary-card{background:#f4f2ee;border-radius:16px;padding:18px;margin-bottom:20px}
+.summary-label{font-size:11px;color:#aaa;font-weight:500;letter-spacing:.5px;margin-bottom:10px}
+.summary-text{font-size:14px;color:#1a1a2e;line-height:1.7}
+.summary-sub{font-size:12px;color:#aaa;margin-top:6px}
+.done-emoji{font-size:48px;margin-bottom:16px}
+.done-title{font-size:22px;font-weight:700;color:#1a1a2e;margin-bottom:10px}
+.done-sub{font-size:14px;color:#888;line-height:1.7;margin-bottom:28px}
+.done-again{width:100%;padding:14px;background:#f5f4f0;color:#555;border:none;border-radius:14px;font-size:14px;font-family:inherit;cursor:pointer}
+.pin-title{font-size:20px;font-weight:700;color:#1a1a2e;margin-bottom:8px}
+.pin-sub{font-size:13px;color:#aaa;margin-bottom:24px}
+.pin-dots{display:flex;gap:12px;justify-content:center;margin-bottom:24px}
+.pin-dot-ui{width:16px;height:16px;border-radius:50%;border:2px solid #ddd;transition:all .2s}
+.pin-dot-ui.filled{background:#1a1a2e;border-color:#1a1a2e}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.pin-key{padding:16px;background:#f5f4f0;border:none;border-radius:14px;font-size:20px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s}
+.pin-key:hover{background:#e8e5df}
+.pin-key:active{transform:scale(.95)}
+.pin-del{background:#ffe8e8;color:#c62828}
+.pin-cancel{width:100%;padding:12px;background:transparent;color:#aaa;border:1px solid #e8e5df;border-radius:12px;font-size:14px;font-family:inherit;cursor:pointer}
+.pin-error{color:#c62828;font-size:13px;text-align:center;margin-bottom:12px;min-height:20px}
+.admin-screen{padding:20px 24px;min-height:500px}
+.admin-header{font-size:18px;font-weight:700;color:#1a1a2e;margin-bottom:4px}
+.admin-sub{font-size:13px;color:#aaa;margin-bottom:20px}
+.task-card{border:1px solid #e8e5df;border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .15s}
+.task-card:hover{border-color:#1a1a2e;background:#faf9f7}
+.task-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.task-title{font-size:14px;font-weight:500;color:#1a1a2e;flex:1;margin-right:8px;line-height:1.4}
+.priority-badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.p-urgent{background:#ffebee;color:#c62828}
+.p-high{background:#fff3e0;color:#e65100}
+.p-normal{background:#e8f5e9;color:#2e7d32}
+.task-meta{font-size:11px;color:#aaa;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.submitter-pill{background:#f0ede8;color:#666;font-size:11px;padding:2px 8px;border-radius:10px}
+.empty-state{text-align:center;padding:40px 0;color:#bbb;font-size:14px}
+.admin-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.admin-tab{padding:7px 14px;border-radius:20px;border:1px solid #e8e5df;font-size:12px;cursor:pointer;font-family:inherit;color:#666;background:#fff}
+.admin-tab.active{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
+.admin-exit{display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;cursor:pointer;margin-bottom:20px}
+.admin-exit:hover{color:#666}
+.task-detail{border:1.5px solid #1a1a2e;border-radius:14px;padding:16px;margin-bottom:12px}
+.detail-row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #f0ede6}
+.detail-row:last-child{border:none}
+.detail-label{color:#aaa;flex-shrink:0;margin-right:12px}
+.detail-val{color:#1a1a2e;font-weight:500;text-align:right;word-break:break-all}
+.submitter-highlight{background:#e8f0ff;border-radius:10px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.submitter-avatar{width:32px;height:32px;border-radius:50%;background:#1a1a2e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.action-row{display:flex;gap:6px;flex-wrap:wrap}
+.action-btn{padding:9px 14px;border-radius:10px;border:1px solid #e8e5df;background:#fff;font-size:12px;cursor:pointer;font-family:inherit;color:#333;transition:all .15s}
+.action-btn:hover{border-color:#1a1a2e;color:#1a1a2e}
+.action-btn.primary{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
+.notify-box{background:#e8f5e9;border-radius:12px;padding:14px 16px;font-size:13px;color:#2e7d32;line-height:1.6;margin-top:10px}
+.remember-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#888;margin-top:4px;cursor:pointer}
+.remember-row input{width:16px;height:16px;cursor:pointer;accent-color:#1a1a2e}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <span class="top-title">고객 경험 공유</span>
+    <span class="admin-link" onclick="goAdmin()">관리자</span>
+  </div>
+  <div id="mainContent"></div>
+</div>
+<script>
+const PIN='1004';
+let pinInput='',pinTries=0,pinBlocked=false,adminFilter='all',tasks=[];
+let user={name:'',dept:''};
+let data={text:'',chip:'',idea:'',tag:'#미분류',priority:'NORMAL'};
+const TAG_RULES=[
+  {k:['헷갈','혼란','모르','안내','설명'],t:'#21·22',p:'NORMAL'},
+  {k:['반복','자주','계속','매번'],t:'#30·36',p:'HIGH'},
+  {k:['고령','어르신','장애','취약'],t:'#32',p:'NORMAL'},
+  {k:['예방','미리','차단','막았'],t:'#24',p:'NORMAL'},
+  {k:['이관','협력','다른 부서','전달'],t:'#29·33',p:'HIGH'},
+  {k:['개선','바꿨','수정','변경'],t:'#36',p:'NORMAL'},
+  {k:['만족','좋아','칭찬','감사'],t:'#37·40',p:'NORMAL'},
+  {k:['교육','강연','프로그램'],t:'#16·18·25',p:'NORMAL'},
+  {k:['매뉴얼','절차','기준','규정'],t:'#20·28',p:'HIGH'},
+  {k:['1372','소비자원','민원','외부기관'],t:'#35',p:'URGENT'},
+];
+function detectTag(text){
+  const l=text.toLowerCase();
+  for(const r of TAG_RULES) if(r.k.some(k=>l.includes(k))) return{tag:r.t,priority:r.p};
+  return{tag:'#미분류',priority:'NORMAL'};
+}
+function initials(n){return n?n.slice(0,1):'?'}
+function render(html){document.getElementById('mainContent').innerHTML=html;}
+function goAdmin(){if(pinBlocked){renderPinBlocked();return;}renderPin();}
+function renderWelcome(){
+  data={text:'',chip:'',idea:'',tag:'#미분류',priority:'NORMAL'};
+  try{const s=localStorage.getItem('ccm_user');if(s){const u=JSON.parse(s);if(u.name&&u.dept){user=u;renderStep1();return;}}}catch(e){}
+  render(`<div class="screen">
+    <div class="welcome-emoji">👋</div>
+    <div class="welcome-title">오늘 어떤 순간이<br>기억에 남으셨나요?</div>
+    <div class="welcome-sub">잘된 것도, 아쉬운 것도, 아이디어도<br>모두 괜찮아요. 1분이면 충분합니다.</div>
+    <button class="start-btn" onclick="renderIdentity()">경험 남기기 →</button>
+    <div class="faq-toggle" onclick="toggleFaq()">자주 묻는 질문 ▾</div>
+    <div class="faq-box" id="faqBox">
+      <div class="faq-q">고객을 직접 안 만나는데요?</div>
+      → 기획·설계·운영 중 느낀 것도 모두 환영합니다.<br><br>
+      <div class="faq-q">별거 아닌 것 같은데요?</div>
+      → 작은 것일수록 오히려 좋아요.<br><br>
+      <div class="faq-q">실제로 반영되나요?</div>
+      → 채택되면 담당자가 직접 알려드립니다.<br><br>
+      <div class="faq-q">부정적인 내용도 괜찮나요?</div>
+      → 불편했던 점이 오히려 더 도움이 됩니다.
+    </div>
+  </div>`);
+}
+function toggleFaq(){
+  const b=document.getElementById('faqBox');
+  b.classList.toggle('open');
+  document.querySelector('.faq-toggle').textContent=b.classList.contains('open')?'닫기 ▴':'자주 묻는 질문 ▾';
+}
+function renderIdentity(){
+  render(`<div class="screen">
+    <div class="step-label">시작 전에</div>
+    <div class="step-q">성함과 부서를<br>알려주세요</div>
+    <div class="step-hint">채택 시 담당자가 직접 연락드리기 위해 필요합니다.<br>이 정보는 담당자만 확인할 수 있어요.</div>
+    <div class="input-label">이름</div>
+    <input class="text-input" id="nameInput" type="text" placeholder="예: 홍길동" oninput="checkIdentity()" maxlength="20"/>
+    <div class="input-label">부서</div>
+    <input class="text-input" id="deptInput" type="text" placeholder="예: 고객만족팀, 강연기획팀 등" oninput="checkIdentity()" maxlength="30"/>
+    <label class="remember-row">
+      <input type="checkbox" id="rememberMe"> 다음에도 자동으로 입력하기
+    </label>
+    <div class="bottom-row" style="margin-top:auto">
+      <button class="back-btn" onclick="renderWelcome()">← 뒤로</button>
+      <button class="next-btn" id="identityNext" onclick="saveIdentity()" disabled>다음 →</button>
+    </div>
+  </div>`);
+}
+function checkIdentity(){
+  const n=document.getElementById('nameInput')?.value.trim();
+  const d=document.getElementById('deptInput')?.value.trim();
+  const btn=document.getElementById('identityNext');
+  if(btn) btn.disabled=!(n&&d);
+}
+function saveIdentity(){
+  user.name=document.getElementById('nameInput').value.trim();
+  user.dept=document.getElementById('deptInput').value.trim();
+  if(document.getElementById('rememberMe')?.checked)
+    localStorage.setItem('ccm_user',JSON.stringify(user));
+  renderStep1();
+}
+function renderStep1(){
+  render(`<div class="screen">
+    <div class="step-indicator"><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div></div>
+    <div class="step-label">STEP 1 · 어떤 일이 있었나요?</div>
+    <div class="step-q">가장 비슷한 상황을<br>골라주세요</div>
+    <div class="step-hint">직접 입력도 가능해요</div>
+    <div class="example-grid">
+      <button class="ex-btn" onclick="selectExample(this,'고객이 자주 헷갈려했어요')">😕 고객이 자주 헷갈려했어요</button>
+      <button class="ex-btn" onclick="selectExample(this,'비슷한 불만이 반복되고 있어요')">🔁 비슷한 불만이 반복되고 있어요</button>
+      <button class="ex-btn" onclick="selectExample(this,'문제 생기기 전에 직접 해결했어요')">✅ 문제 생기기 전에 직접 해결했어요</button>
+      <button class="ex-btn" onclick="selectExample(this,'고객 반응이 좋아진 순간이 있었어요')">😊 고객 반응이 좋아진 순간이 있었어요</button>
+      <button class="ex-btn" onclick="selectExample(this,'외부에서 불만이 접수됐어요')">📞 외부에서 불만이 접수됐어요</button>
+    </div>
+    <div class="or-divider">— 또는 직접 입력 —</div>
+    <textarea class="free-input" id="step1Input" rows="2" placeholder="한 줄로 써주세요..." oninput="onStep1Type(this)"></textarea>
+    <div class="bottom-row" style="margin-top:16px">
+      <button class="back-btn" onclick="renderIdentity()">← 뒤로</button>
+      <button class="next-btn" id="step1Next" onclick="goStep2()" disabled>다음 →</button>
+    </div>
+  </div>`);
+}
+function selectExample(el,val){
+  document.querySelectorAll('.ex-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('step1Input').value=val;
+  document.getElementById('step1Next').disabled=false;
+  data.text=val;
+}
+function onStep1Type(el){
+  data.text=el.value;
+  document.getElementById('step1Next').disabled=el.value.trim().length<2;
+  if(el.value.trim()) document.querySelectorAll('.ex-btn').forEach(b=>b.classList.remove('selected'));
+}
+function goStep2(){
+  data.text=document.getElementById('step1Input').value.trim()||data.text;
+  if(!data.text) return;
+  renderStep2();
+}
+function renderStep2(){
+  render(`<div class="screen">
+    <div class="step-indicator"><div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div></div>
+    <div class="step-label">STEP 2 · 어떤 상황이었나요?</div>
+    <div class="step-q">가장 가까운 걸<br>하나만 골라주세요</div>
+    <div class="step-hint">고르기 어려우면 '잘 모르겠음'도 괜찮아요</div>
+    <div class="chip-grid">
+      <button class="chip" onclick="selectChip(this,'불편 발견')">😕 불편 발견</button>
+      <button class="chip" onclick="selectChip(this,'반복 상황')">🔁 반복 상황</button>
+      <button class="chip" onclick="selectChip(this,'직접 해결')">✅ 직접 해결</button>
+      <button class="chip" onclick="selectChip(this,'배려한 순간')">💛 배려한 순간</button>
+      <button class="chip" onclick="selectChip(this,'다른 팀과 협력')">🤝 다른 팀과 협력</button>
+      <button class="chip" onclick="selectChip(this,'아이디어 있어요')">💡 아이디어 있어요</button>
+      <button class="chip" onclick="selectChip(this,'외부 기관 관련')">📞 외부 기관 관련</button>
+      <button class="chip" onclick="selectChip(this,'잘 모르겠음')">🤔 잘 모르겠음</button>
+    </div>
+    <div class="bottom-row" style="margin-top:auto">
+      <button class="back-btn" onclick="renderStep1()">← 뒤로</button>
+      <button class="next-btn" id="step2Next" onclick="renderStep3()" disabled>다음 →</button>
+    </div>
+  </div>`);
+}
+function selectChip(el,val){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');data.chip=val;
+  document.getElementById('step2Next').disabled=false;
+}
+function renderStep3(){
+  render(`<div class="screen">
+    <div class="step-indicator"><div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot active"></div></div>
+    <div class="step-label">STEP 3 · 마지막이에요!</div>
+    <div class="step-q">어떻게 바뀌면<br>더 좋을까요?</div>
+    <div class="step-hint">아이디어가 없으면 건너뛰어도 됩니다</div>
+    <div class="example-grid" style="margin-bottom:12px">
+      <button class="ex-btn" onclick="selectIdea(this,'안내 문구를 더 쉽게 바꾸면 좋겠어요')">💬 안내 문구를 더 쉽게 바꾸면 좋겠어요</button>
+      <button class="ex-btn" onclick="selectIdea(this,'담당자를 명확히 지정하면 좋겠어요')">👤 담당자를 명확히 지정하면 좋겠어요</button>
+      <button class="ex-btn" onclick="selectIdea(this,'절차를 단순화하면 좋겠어요')">📋 절차를 단순화하면 좋겠어요</button>
+    </div>
+    <div class="or-divider">— 또는 직접 입력 —</div>
+    <textarea class="free-input" id="step3Input" rows="2" placeholder="자유롭게 써주세요..." oninput="data.idea=this.value"></textarea>
+    <div class="bottom-row" style="margin-top:16px">
+      <button class="back-btn" onclick="renderStep2()">← 뒤로</button>
+      <button class="skip-btn" onclick="data.idea='없음';renderSummary()">건너뛰기</button>
+      <button class="next-btn" onclick="goSummary()">다음 →</button>
+    </div>
+  </div>`);
+}
+function selectIdea(el,val){
+  document.querySelectorAll('.ex-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('step3Input').value=val;data.idea=val;
+}
+function goSummary(){
+  const v=document.getElementById('step3Input').value.trim();
+  data.idea=v||data.idea||'없음';renderSummary();
+}
+function renderSummary(){
+  const {tag,priority}=detectTag(data.text+' '+data.chip+' '+data.idea);
+  data.tag=tag;data.priority=priority;
+  render(`<div class="screen">
+    <div class="step-label">✍️ 이렇게 기록할게요</div>
+    <div class="summary-card">
+      <div class="summary-label">제출자</div>
+      <div class="summary-text" style="font-size:13px">${user.name} · ${user.dept}</div>
+      <div style="height:10px"></div>
+      <div class="summary-label">남겨주신 경험</div>
+      <div class="summary-text">${data.text}</div>
+      ${data.chip?`<div class="summary-sub">상황: ${data.chip}</div>`:''}
+      ${data.idea&&data.idea!=='없음'?`<div class="summary-sub">아이디어: ${data.idea}</div>`:''}
+    </div>
+    <div class="step-hint" style="margin-bottom:20px">맞으면 제출해 주세요.<br>수정하고 싶으면 뒤로 돌아가세요.</div>
+    <div class="bottom-row" style="margin-top:auto">
+      <button class="back-btn" onclick="renderStep3()">← 수정</button>
+      <button class="next-btn" onclick="submitTask()">제출하기 ✓</button>
+    </div>
+  </div>`);
+}
+function submitTask(){
+  tasks.push({id:tasks.length+1,name:user.name,dept:user.dept,
+    title:data.text.slice(0,36)+(data.text.length>36?'...':''),
+    text:data.text,chip:data.chip,idea:data.idea||'없음',
+    tag:data.tag,priority:data.priority,status:'검토전',
+    date:new Date().toLocaleDateString('ko-KR')});
+  renderDone();
+}
+function renderDone(){
+  render(`<div class="screen" style="align-items:center;text-align:center;justify-content:center">
+    <div class="done-emoji">🙏</div>
+    <div class="done-title">감사드립니다</div>
+    <div class="done-sub">바쁘신 중에 시간 내주셔서 감사드립니다.<br>말씀해 주신 내용은 소중히 기록됐습니다.<br><br>채택되면 담당자가 직접 알려드릴 거예요.</div>
+    <button class="done-again" onclick="renderWelcome()">또 다른 경험 남기기</button>
+  </div>`);
+}
+function renderPin(){
+  pinInput='';
+  render(`<div class="screen">
+    <div class="pin-title">관리자 확인</div>
+    <div class="pin-sub">핀번호 4자리를 입력해 주세요</div>
+    <div class="pin-dots">
+      <div class="pin-dot-ui" id="pd0"></div><div class="pin-dot-ui" id="pd1"></div>
+      <div class="pin-dot-ui" id="pd2"></div><div class="pin-dot-ui" id="pd3"></div>
+    </div>
+    <div class="pin-error" id="pinError"></div>
+    <div class="pin-pad">
+      ${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>`
+        <button class="pin-key${k==='⌫'?' pin-del':''}" onclick="pinKey('${k}')" ${k===''?'style="visibility:hidden"':''}>${k}</button>`).join('')}
+    </div>
+    <button class="pin-cancel" onclick="renderWelcome()">취소</button>
+  </div>`);
+}
+function pinKey(k){
+  if(k==='⌫') pinInput=pinInput.slice(0,-1);
+  else if(pinInput.length<4) pinInput+=k;
+  for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);if(d)d.classList.toggle('filled',i<pinInput.length);}
+  if(pinInput.length===4) checkPin();
+}
+function checkPin(){
+  if(pinInput===PIN){pinTries=0;renderAdmin();}
+  else{
+    pinTries++;
+    if(pinTries>=3){pinBlocked=true;renderPinBlocked();return;}
+    document.getElementById('pinError').textContent=`핀번호가 맞지 않습니다. (${pinTries}/3)`;
+    pinInput='';
+    for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);if(d)d.classList.remove('filled');}
+  }
+}
+function renderPinBlocked(){
+  render(`<div class="screen" style="justify-content:center;align-items:center;text-align:center">
+    <div style="font-size:40px;margin-bottom:16px">🔒</div>
+    <div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:8px">접근이 차단됐습니다</div>
+    <div style="font-size:13px;color:#aaa;margin-bottom:24px">페이지를 새로고침해 주세요</div>
+    <button class="pin-cancel" onclick="renderWelcome()">돌아가기</button>
+  </div>`);
+}
+function renderAdmin(){
+  const filtered=adminFilter==='all'?tasks
+    :adminFilter==='pending'?tasks.filter(t=>t.status==='검토전')
+    :adminFilter==='urgent'?tasks.filter(t=>t.priority==='URGENT')
+    :tasks.filter(t=>t.tag==='#미분류');
+  const badge=p=>p==='URGENT'?'p-urgent':p==='HIGH'?'p-high':'p-normal';
+  const taskHTML=filtered.length===0?'<div class="empty-state">항목이 없습니다</div>'
+    :filtered.map(t=>`
+      <div class="task-card" onclick="renderTaskDetail(${tasks.indexOf(t)})">
+        <div class="task-card-top">
+          <div class="task-title">${t.title}</div>
+          <span class="priority-badge ${badge(t.priority)}">${t.priority}</span>
+        </div>
+        <div class="task-meta">
+          <span class="submitter-pill">👤 ${t.name} · ${t.dept}</span>
+          <span>${t.tag} · ${t.date} · ${t.status}</span>
+        </div>
+      </div>`).join('');
+  document.getElementById('mainContent').innerHTML=`
+  <div class="admin-screen">
+    <div class="admin-exit" onclick="renderWelcome()">← 직원 화면으로</div>
+    <div class="admin-header">관리자 대시보드</div>
+    <div class="admin-sub">총 ${tasks.length}건 수집됨</div>
+    <div class="admin-tabs">
+      <button class="admin-tab ${adminFilter==='all'?'active':''}" onclick="setFilter('all')">전체 ${tasks.length}</button>
+      <button class="admin-tab ${adminFilter==='pending'?'active':''}" onclick="setFilter('pending')">검토전 ${tasks.filter(t=>t.status==='검토전').length}</button>
+      <button class="admin-tab ${adminFilter==='urgent'?'active':''}" onclick="setFilter('urgent')">🔴 URGENT ${tasks.filter(t=>t.priority==='URGENT').length}</button>
+      <button class="admin-tab ${adminFilter==='untagged'?'active':''}" onclick="setFilter('untagged')">미분류 ${tasks.filter(t=>t.tag==='#미분류').length}</button>
+    </div>
+    ${taskHTML}
+  </div>`;
+}
+function setFilter(f){adminFilter=f;renderAdmin();}
+function renderTaskDetail(idx){
+  const t=tasks[idx];
+  const badge=t.priority==='URGENT'?'p-urgent':t.priority==='HIGH'?'p-high':'p-normal';
+  const evStr=t.idea&&t.idea!=='없음'?'강':'약';
+  document.getElementById('mainContent').innerHTML=`
+  <div class="admin-screen">
+    <div class="admin-exit" onclick="renderAdmin()">← 목록으로</div>
+    <div class="submitter-highlight">
+      <div class="submitter-avatar">${initials(t.name)}</div>
+      <div>
+        <div style="font-weight:700;font-size:14px">${t.name}</div>
+        <div style="font-size:12px;color:#666">${t.dept} · ${t.date}</div>
+      </div>
+    </div>
+    <div class="task-detail">
+      <div class="detail-row"><span class="detail-label">상황</span><span class="detail-val">${t.text}</span></div>
+      <div class="detail-row"><span class="detail-label">유형</span><span class="detail-val">${t.chip||'미선택'}</span></div>
+      <div class="detail-row"><span class="detail-label">아이디어</span><span class="detail-val">${t.idea}</span></div>
+      <div class="detail-row"><span class="detail-label">태그</span><span class="detail-val"><span class="priority-badge ${badge}">${t.tag}</span></span></div>
+      <div class="detail-row"><span class="detail-label">우선도</span><span class="detail-val">${t.priority}</span></div>
+      <div class="detail-row"><span class="detail-label">증빙 강도</span><span class="detail-val">${evStr}</span></div>
+      <div class="detail-row"><span class="detail-label">상태</span><span class="detail-val">${t.status}</span></div>
+    </div>
+    <div class="action-row">
+      <button class="action-btn primary" onclick="doAction(${idx},'확정')">✅ 확정</button>
+      <button class="action-btn" onclick="doAction(${idx},'증빙후보')">📁 증빙</button>
+      <button class="action-btn" onclick="doAction(${idx},'개선과제')">📌 과제</button>
+      <button class="action-btn" onclick="doAction(${idx},'보류')">⏸ 보류</button>
+    </div>
+    <div id="notifyBox"></div>
+  </div>`;
+}
+function doAction(idx,action){
+  tasks[idx].status=action;
+  const nb=document.getElementById('notifyBox');
+  if(!nb) return;
+  const t=tasks[idx];
+  if(action==='개선과제'){
+    nb.innerHTML=`<div class="notify-box" style="margin-top:12px">
+      <div style="font-weight:600;margin-bottom:6px">📨 ${t.name}님께 전달할 메시지</div>
+      안녕하세요, ${t.name}님 😊<br>
+      지난번 남겨주신 경험이 개선 과제로 채택됐습니다.<br>
+      소중한 의견 감사드립니다.
+    </div>`;
+  } else {
+    nb.innerHTML=`<div style="font-size:13px;color:#2e7d32;margin-top:12px;text-align:center">✅ ${action} 처리됐습니다</div>`;
+  }
+}
+renderWelcome();
+</script>
+</body>
+</html>
